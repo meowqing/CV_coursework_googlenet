@@ -1,0 +1,3 @@
+Total parameters: 10,321,730
+Trainable parameters: 10,321,730
+Frozen parameters: 0

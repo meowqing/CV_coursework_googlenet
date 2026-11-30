@@ -1,0 +1,65 @@
+
+{
+  "data": {
+    "archive_path": "data/raw/intel_image_classification.zip",
+    "extraction_dir": "data/raw/extracted"
+  },
+  "model": {
+    "num_classes": 6,
+    "use_aux": true,
+    "experiments": {
+      "baseline": {
+        "normalization": "lrn",
+        "width_multiplier": 1.0,
+        "extra_inception_blocks": 0
+      },
+      "preprocessing_augmentation": {
+        "normalization": "lrn",
+        "width_multiplier": 1.0,
+        "extra_inception_blocks": 0
+      },
+      "batchnorm": {
+        "normalization": "batchnorm",
+        "width_multiplier": 1.0,
+        "extra_inception_blocks": 0
+      },
+      "reduced": {
+        "normalization": "batchnorm",
+        "width_multiplier": 0.75,
+        "extra_inception_blocks": 0
+      },
+      "reduced_2": {
+        "normalization": "batchnorm",
+        "width_multiplier": 0.5,
+        "extra_inception_blocks": 0
+      },
+      "reduced_extra_block": {
+        "normalization": "batchnorm",
+        "width_multiplier": 0.5,
+        "extra_inception_blocks": 1,
+        "extra_inception_positions": ["5a"]
+      },
+      "reduced_extra_block_2": {
+        "normalization": "batchnorm",
+        "width_multiplier": 0.5,
+        "extra_inception_blocks": 1,
+        "extra_inception_positions": ["3a"]
+      }
+    }
+  },
+  "training": {
+    "seed": 42,
+    "validation_fraction": 0.1,
+    "image_size": 224,
+    "batch_size": 8,
+    "epochs": 20,
+    "learning_rate": 0.01,
+    "momentum": 0.9,
+    "weight_decay": 0.0002,
+    "scheduler_factor": 0.3,
+    "scheduler_patience": 2,
+    "checkpoint_every_batches": 20,
+    "print_every_batches": 125,
+    "cpu_threads": 4
+  }
+}

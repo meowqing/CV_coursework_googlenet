@@ -1,0 +1,28 @@
+services:
+  mlflow:
+    build: .
+    container_name: googlenet-mlflow
+    command: >
+        mlflow server
+        --host 0.0.0.0
+        --port 5000
+        --backend-store-uri sqlite:////mlflow/mlflow.db
+        --artifacts-destination /mlflow/artifacts
+        --default-artifact-root mlflow-artifacts:/
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow:/mlflow
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: googlenet-api
+    command: uvicorn googlenet_project.api:app --host 0.0.0.0 --port 8000
+    environment:
+      MODEL_CHECKPOINT: /models/reduced_2/best_model.pt
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./checkpoints:/models:ro
+    restart: unless-stopped
