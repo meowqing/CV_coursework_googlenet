@@ -7,8 +7,8 @@
 Клонировать репозиторий:
 
 ```bash
-git clone <repository_url>
-cd <repository_name>
+git clone https://github.com/meowqing/CV_coursework_googlenet
+cd CV_coursework_googlenet
 ```
 
 Создать и активировать виртуальное окружение:
