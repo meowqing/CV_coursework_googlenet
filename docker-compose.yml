@@ -3,17 +3,26 @@ services:
     build: .
     container_name: googlenet-mlflow
     command: >
-        mlflow server
-        --host 0.0.0.0
-        --port 5000
-        --backend-store-uri sqlite:////mlflow/mlflow.db
-        --artifacts-destination /mlflow/artifacts
-        --default-artifact-root mlflow-artifacts:/
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --default-artifact-root mlflow-artifacts:/
     ports:
       - "5000:5000"
     volumes:
       - ./mlflow:/mlflow
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   api:
     build: .
@@ -26,3 +35,21 @@ services:
     volumes:
       - ./checkpoints:/models:ro
     restart: unless-stopped
+
+  train:
+    build: .
+    command:
+      - sh
+      - -c
+      - 'python src/train.py --experiment "$${EXPERIMENT:?Укажите EXPERIMENT}"'
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - ./data:/app/data
+      - ./checkpoints:/app/checkpoints
+      - ./mlflow:/mlflow
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    profiles:
+      - training

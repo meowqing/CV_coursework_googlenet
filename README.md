@@ -53,10 +53,10 @@ data/raw/intel_image_classification.zip
 docker compose up --build -d
 ```
 
-Запустить обучение выбранного эксперимента из корня репозитория:
+Запустить обучение выбранного эксперимента в Docker:
 
 ```bash
-python src/train.py --experiment <название>
+docker compose run --rm -e EXPERIMENT=<название> train
 ```
 
 Доступные эксперименты:

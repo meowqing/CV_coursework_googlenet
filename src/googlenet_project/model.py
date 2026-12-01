@@ -88,7 +88,7 @@ class GoogLeNet(nn.Module):
         # Масштабирование каналов 
         c = lambda channels: scale_channels(channels, width_multiplier)
 
-        # Дополнительные блоки можно вставлять ПОСЛК любого стандартного Inception
+        # Дополнительные блоки можно вставлять ПОСЛЕ любого стандартного Inception
         valid_positions = {
             "3a", "3b",
             "4a", "4b", "4c", "4d", "4e",
@@ -172,16 +172,72 @@ class GoogLeNet(nn.Module):
         )
 
         # Inception 3
-        self.inception3a = InceptionBlock(c(192), c(64), c(96), c(128), c(16), c(32), c(32))
-        self.inception3b = InceptionBlock(c(256), c(128), c(128), c(192), c(32), c(96), c(64))
+        self.inception3a = InceptionBlock(
+                                        in_channels=c(192),
+                                        ch1=c(64),
+                                        ch3_reduce=c(96),
+                                        ch3=c(128),
+                                        ch5_reduce=c(16),
+                                        ch5=c(32),
+                                        pool_proj=c(32)
+                                        )
+        self.inception3b = InceptionBlock(
+                                        in_channels=c(256),
+                                        ch1=c(128),
+                                        ch3_reduce=c(128),
+                                        ch3=c(192),
+                                        ch5_reduce=c(32),
+                                        ch5=c(96),
+                                        pool_proj=c(64)
+                                        )
         self.pool3 = nn.MaxPool2d(kernel_size=3, stride=2, ceil_mode=True)
 
         # Inception 4
-        self.inception4a = InceptionBlock(c(480), c(192), c(96), c(208), c(16), c(48), c(64))
-        self.inception4b = InceptionBlock(c(512), c(160), c(112), c(224), c(24), c(64), c(64))
-        self.inception4c = InceptionBlock(c(512), c(128), c(128), c(256), c(24), c(64), c(64))
-        self.inception4d = InceptionBlock(c(512), c(112), c(144), c(288), c(32), c(64), c(64))
-        self.inception4e = InceptionBlock(c(528), c(256), c(160), c(320), c(32), c(128), c(128))
+        self.inception4a = InceptionBlock(
+                                        in_channels=c(480),
+                                        ch1=c(192),
+                                        ch3_reduce=c(96),
+                                        ch3=c(208),
+                                        ch5_reduce=c(16),
+                                        ch5=c(48),
+                                        pool_proj=c(64)
+                                        )
+        self.inception4b = InceptionBlock(
+                                        in_channels=c(512),
+                                        ch1=c(160),
+                                        ch3_reduce=c(112),
+                                        ch3=c(224),
+                                        ch5_reduce=c(24),
+                                        ch5=c(64),
+                                        pool_proj=c(64)
+                                        )
+        self.inception4c = InceptionBlock(
+                                        in_channels=c(512),
+                                        ch1=c(128),
+                                        ch3_reduce=c(128),
+                                        ch3=c(256),
+                                        ch5_reduce=c(24),
+                                        ch5=c(64),
+                                        pool_proj=c(64)
+                                        )
+        self.inception4d = InceptionBlock(
+                                        in_channels=c(512),
+                                        ch1=c(112),
+                                        ch3_reduce=c(144),
+                                        ch3=c(288),
+                                        ch5_reduce=c(32),
+                                        ch5=c(64),
+                                        pool_proj=c(64)
+                                        )
+        self.inception4e = InceptionBlock(
+                                        in_channels=c(528),
+                                        ch1=c(256),
+                                        ch3_reduce=c(160),
+                                        ch3=c(320),
+                                        ch5_reduce=c(32),
+                                        ch5=c(128),
+                                        pool_proj=c(128)
+                                        )
         self.pool4 = nn.MaxPool2d(kernel_size=3, stride=2, ceil_mode=True)
 
         # Вспомогательные классификаторы
@@ -190,8 +246,24 @@ class GoogLeNet(nn.Module):
         self.aux2 = AuxiliaryClassifier(c(528), num_classes, width_multiplier)
 
         # Inception 5
-        self.inception5a = InceptionBlock(c(832), c(256), c(160), c(320), c(32), c(128), c(128))
-        self.inception5b = InceptionBlock(c(832), c(384), c(192), c(384), c(48), c(128), c(128))
+        self.inception5a = InceptionBlock(
+                                        in_channels=c(832),
+                                        ch1=c(256),
+                                        ch3_reduce=c(160),
+                                        ch3=c(320),
+                                        ch5_reduce=c(32),
+                                        ch5=c(128),
+                                        pool_proj=c(128)
+                                        )
+        self.inception5b = InceptionBlock(
+                                        in_channels=c(832),
+                                        ch1=c(384),
+                                        ch3_reduce=c(192),
+                                        ch3=c(384),
+                                        ch5_reduce=c(48),
+                                        ch5=c(128),
+                                        pool_proj=c(128)
+                                        )
 
         # Основной крассификатор
         self.classifier = nn.Sequential(
